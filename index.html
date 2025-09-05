@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AR – Quick Look & QR</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <style>
+    html,body{margin:0;padding:0;height:100%;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:#0b0c10;color:#e6e6e6}
+    .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center}
+    .panel{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:center;padding:28px}
+    .btn{appearance:none;border:1px solid rgba(255,255,255,.12);padding:14px 18px;
+         border-radius:14px;background:#161a23;color:#fff;font-weight:600;cursor:pointer;
+         transition:transform .06s ease, box-shadow .2s ease, opacity .2s ease;text-decoration:none}
+    .btn:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(0,0,0,.25)}
+    .btn:active{transform:translateY(0);opacity:.92}
+    /* Modal */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}
+    .modal{background:#0f1116;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px 16px;max-width:320px;width:100%;text-align:center;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+    .modal h2{margin:0 0 8px 0;font-size:16px}
+    .close{margin-top:10px}
+    canvas{background:#fff;border-radius:12px;padding:10px}
+    .hint{opacity:.7;font-size:13px;margin-top:8px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <!-- iOS: Quick Look -->
+      <a class="btn" rel="ar" href="https://usdz-ar0.vercel.app/model.usdz" aria-label="In AR (iOS) öffnen">📱 In AR (iOS) anzeigen</a>
+      <!-- PC: QR Modal -->
+      <button class="btn" id="pcBtn" aria-haspopup="dialog" aria-controls="qrOverlay">💻 Auf PC: QR-Code anzeigen</button>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="overlay" id="qrOverlay" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+    <div class="modal">
+      <h2 id="qrTitle">Mit iPhone scannen</h2>
+      <canvas id="qrCanvas" width="220" height="220" aria-label="QR-Code zur USDZ-Datei"></canvas>
+      <div class="hint">Öffnet <strong>AR Quick Look</strong> direkt:</div>
+      <div class="hint"><a href="https://usdz-ar0.vercel.app/model.usdz" style="color:#9ecbff">https://usdz-ar0.vercel.app/model.usdz</a></div>
+      <button class="btn close" id="closeBtn">Schließen</button>
+    </div>
+  </div>
+
+  <script>
+    const usdzURL = "https://usdz-ar0.vercel.app/model.usdz";
+    const overlay = document.getElementById('qrOverlay');
+    const pcBtn = document.getElementById('pcBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    const canvas = document.getElementById('qrCanvas');
+
+    pcBtn.addEventListener('click', () => {
+      new QRious({ element: canvas, value: usdzURL, size: 220 });
+      overlay.style.display = 'flex';
+    });
+
+    closeBtn.addEventListener('click', () => overlay.style.display = 'none');
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.style.display = 'none'; });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') overlay.style.display = 'none'; });
+  </script>
+</body>
+</html>
